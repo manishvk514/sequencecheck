@@ -21,7 +21,10 @@ def gaps(numbers, start, end):
         yield [cursor, end]
 
 
-def audit(folder, start=None, end=None, recursive=False, prefix=None):
+def audit(folder, start=None, end=None, recursive=False, prefix=None, extensions=None):
+    allowed = EXTENSIONS if extensions is None else {x.lower().lstrip(".") for x in extensions}
+    if not allowed or not allowed <= EXTENSIONS:
+        raise ValueError("unknown or empty image extension")
     if start is not None and end is not None and start > end:
         raise ValueError("start must not exceed end")
     groups = {}
@@ -38,7 +41,7 @@ def audit(folder, start=None, end=None, recursive=False, prefix=None):
             if not match or not file.is_file():
                 continue
             stem, digits, ext = match.groups()
-            if ext.lower() not in EXTENSIONS or (prefix is not None and prefix != stem):
+            if ext.lower() not in allowed or (prefix is not None and prefix != stem):
                 continue
             key = (directory.relative_to(folder).as_posix(), stem, ext.lower())
             entry = (file.name, digits, file.stat().st_size)
@@ -74,13 +77,14 @@ def main(argv=None):
     parser.add_argument("--start", type=int, help="first expected frame, inclusive")
     parser.add_argument("--end", type=int, help="last expected frame, inclusive")
     parser.add_argument("--prefix", help="exact text before the frame number")
+    parser.add_argument("--ext", action="append", help="include only this image type (repeatable)")
     parser.add_argument("-r", "--recursive", action="store_true")
     parser.add_argument("--json", action="store_true", help="emit machine-readable report")
     args = parser.parse_args(argv)
     if any(v is not None and v < 0 for v in (args.start, args.end)):
         parser.error("frame numbers must be nonnegative")
     try:
-        rows = audit(args.folder, args.start, args.end, args.recursive, args.prefix)
+        rows = audit(args.folder, args.start, args.end, args.recursive, args.prefix, args.ext)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     ok = bool(rows) and all(row["ok"] for row in rows)

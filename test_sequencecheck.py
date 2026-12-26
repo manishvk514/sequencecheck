@@ -71,3 +71,21 @@ class SequenceTests(unittest.TestCase):
     def test_unpadded(self):
         self.put('render9.png', 'render10.png')
         self.assertTrue(audit(self.root)[0]['ok'])
+
+    def test_ignore_incomplete_proxies(self):
+        self.put('a1.EXR', 'a2.exr', 'a1.jpg', 'a3.jpg')
+        self.assertEqual(self.run_cli()[0], 1)
+        self.assertEqual(self.run_cli('--ext', '.ExR')[0], 0)
+
+    def test_two_formats(self):
+        self.put('a1.dpx', 'a1.png', 'a1.jpg')
+        _, report = self.run_cli('--ext', 'DPX', '--ext', 'png')
+        self.assertEqual([r['extension'] for r in report['sequences']], ['dpx', 'png'])
+
+    def test_no_matches(self):
+        self.put('a1.exr')
+        self.assertEqual(self.run_cli('--ext', 'png')[0], 2)
+
+    def test_invalid_extension(self):
+        with self.assertRaises(ValueError):
+            audit(self.root, extensions=['mov'])

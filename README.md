@@ -20,6 +20,17 @@ FAIL ./beauty.#.exr 2 files
 
 Both endpoints are inclusive. Without explicit bounds, only internal gaps are detectable. For shots of different lengths, check each shot with its own expected range.
 
+## Install the command (optional)
+
+From the unpacked folder, run the following in a Python 3.10+ virtual environment.
+
+```sh
+python -m pip install .
+sequencecheck ./renders -r --ext exr --ext dpx --json
+```
+
+Use the extension filter to check final renders without counting JPG proxies or PNG review files. Repeat `--ext` for multiple formats. Dots and case are optional. If nothing matches, the command exits with code 2. Python packaging tools may download build dependencies during installation. Scanning runs offline.
+
 ## What it checks
 
 - Missing frames grouped into inclusive intervals, even across very large gaps
@@ -31,6 +42,8 @@ Each directory, exact prefix and case-insensitive extension forms a separate seq
 Exit 0 means all matching sequences passed. Exit 1 indicates findings. Exit 2 indicates no matches, invalid input or a read error. JSON reports include file names, so review them before sharing. The tool cannot detect a wholly absent pass, corrupt pixels, repeated visual content or incomplete nonempty writes. Run after rendering finishes.
 
 ## Contributing
+
+See [open work](https://github.com/manishvk514/sequencecheck/issues) for possible contributions. Describe the proposed behavior before making large changes.
 
 Run `python3 -m unittest -v` from the project root. For a bug report include the Python version, operating system, anonymized file names, command and expected result. Keep client footage private. Include a regression test with behavior changes. Disclose AI assistance in contributions.
 
